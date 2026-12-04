@@ -1,0 +1,99 @@
+{
+  "method": "Nadeau-Bengio corrected resampled t-test on the 25 paired fold scores",
+  "reference": "l2_logistic",
+  "note": "A positive AUROC or AUPRC difference means the other model scored higher than L2 logistic. A positive Brier difference means the other model is worse calibrated in the square-error sense. Model choice and the reported intervals use the same 25 evaluations, so the deployed pick is not a nested selection.",
+  "comparisons": {
+    "ensemble": {
+      "auroc": {
+        "mean_difference": -0.0011357530786146653,
+        "t": -0.1910453258235531,
+        "df": 24,
+        "p_value": 0.8500970488758064,
+        "significant_at_0.05": false
+      },
+      "auprc": {
+        "mean_difference": 0.028849455461749073,
+        "t": 1.872870887288125,
+        "df": 24,
+        "p_value": 0.07331764010547595,
+        "significant_at_0.05": false
+      },
+      "brier": {
+        "mean_difference": -0.0032419712265803606,
+        "t": -1.9230555603754402,
+        "df": 24,
+        "p_value": 0.06641644438490776,
+        "significant_at_0.05": false
+      }
+    },
+    "ebm": {
+      "auroc": {
+        "mean_difference": -0.0014869952657993579,
+        "t": -0.2143654417433823,
+        "df": 24,
+        "p_value": 0.8320730096943637,
+        "significant_at_0.05": false
+      },
+      "auprc": {
+        "mean_difference": 0.038656618326384236,
+        "t": 2.199374380522934,
+        "df": 24,
+        "p_value": 0.0377265540259102,
+        "significant_at_0.05": true
+      },
+      "brier": {
+        "mean_difference": -0.004093248919733651,
+        "t": -2.193883296444611,
+        "df": 24,
+        "p_value": 0.038165658363245994,
+        "significant_at_0.05": true
+      }
+    },
+    "elastic_net": {
+      "auroc": {
+        "mean_difference": -0.003900923568287866,
+        "t": -0.6465026795062014,
+        "df": 24,
+        "p_value": 0.5240888376139379,
+        "significant_at_0.05": false
+      },
+      "auprc": {
+        "mean_difference": 0.0004091014780398217,
+        "t": 0.052929113290898167,
+        "df": 24,
+        "p_value": 0.9582264959798438,
+        "significant_at_0.05": false
+      },
+      "brier": {
+        "mean_difference": -0.0019739518987821297,
+        "t": -1.1520333752689271,
+        "df": 24,
+        "p_value": 0.26065431767447694,
+        "significant_at_0.05": false
+      }
+    },
+    "xgboost": {
+      "auroc": {
+        "mean_difference": -0.005270384428738311,
+        "t": -0.6349303921338609,
+        "df": 24,
+        "p_value": 0.5314808633808743,
+        "significant_at_0.05": false
+      },
+      "auprc": {
+        "mean_difference": -0.0021547324172835978,
+        "t": -0.0873752016415018,
+        "df": 24,
+        "p_value": 0.9310982274238389,
+        "significant_at_0.05": false
+      },
+      "brier": {
+        "mean_difference": 0.008130129661388074,
+        "t": 2.102178750559874,
+        "df": 24,
+        "p_value": 0.046213052670192004,
+        "significant_at_0.05": true
+      }
+    }
+  }
+}

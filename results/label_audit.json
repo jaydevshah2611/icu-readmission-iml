@@ -1,0 +1,48 @@
+{
+  "rule": "higher unitvisitnumber and later admission at or after this discharge, same patienthealthsystemstayid",
+  "adult_alive_stays": 2375,
+  "positives_at_or_after": 335,
+  "positives_strict_after": 137,
+  "stays_with_a_same_timestamp_later_stay": 237,
+  "positives_that_depend_on_gap_of_zero": 198,
+  "higher_visit_but_overlapping_time_not_labeled": 0,
+  "same_timestamp_pairs": 246,
+  "discharge_location_counts": {
+    "Floor": 1184,
+    "Home": 323,
+    "Step-Down Unit (SDU)": 238,
+    "Acute Care/Floor": 216,
+    "Telemetry": 149,
+    "Other Hospital": 94,
+    "Other ICU": 49,
+    "Other External": 31,
+    "Skilled Nursing Facility": 31,
+    "Other": 21,
+    "ICU": 15,
+    "Rehabilitation": 10,
+    "Nursing Home": 9,
+    "Other Internal": 3,
+    "missing": 2
+  },
+  "ward_or_home_stays": 1922,
+  "ward_or_home_positives": 89,
+  "ward_or_home_patients": 1586,
+  "ward_or_home_positive_rate": 0.04630593132154006,
+  "ward_home_values": [
+    "Acute Care/Floor",
+    "Floor",
+    "Home",
+    "Nursing Home",
+    "Rehabilitation",
+    "SNF",
+    "Skilled Nursing Facility",
+    "Telemetry"
+  ],
+  "excluded_transfer_values_if_present": [
+    "ICU",
+    "Other ICU",
+    "Step-Down Unit (SDU)"
+  ],
+  "in_sample_destination_only_auroc": 0.8901155984781973,
+  "in_sample_note": "Fit and scored on the same rows. This is optimistic and is not the cross-validated ablation."
+}

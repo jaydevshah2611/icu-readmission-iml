@@ -1,0 +1,141 @@
+# ICU Readmission Risk Predictor — central configuration
+# Point data_dir at MIMIC-III demo or full dataset; no script hardcodes paths.
+
+project:
+  name: "ICU Readmission Risk Predictor"
+  random_seed: 42
+  readmission_window_days: 30
+  min_adult_age: 18
+  risk_threshold: 0.5          # probability threshold for High/Low risk labels
+  high_risk_threshold: 0.5   # used by DiCE / Streamlit for "high-risk" patients
+
+paths:
+  eicu_dir: "C:/Users/Jaydev/OneDrive/Desktop/IML MP/eicu-collaborative-research-database-demo-2.0.1/eicu-collaborative-research-database-demo-2.0.1"
+  data_dir: "data/raw"                    # MIMIC-III CSV folder (demo or full)
+  processed_dir: "data/processed"
+  outputs_dir: "outputs"
+  models_dir: "outputs/models"
+  figures_dir: "outputs/figures"
+
+  # Raw MIMIC-III table filenames (same names in demo and full releases)
+  admissions_file: "ADMISSIONS.csv"
+  icustays_file: "ICUSTAYS.csv"
+  chartevents_file: "CHARTEVENTS.csv"
+  labevents_file: "LABEVENTS.csv"
+  patients_file: "PATIENTS.csv"
+
+  # Processed artifacts
+  cohort_file: "cohort.parquet"
+  features_file: "features.parquet"
+  train_file: "train.parquet"
+  test_file: "test.parquet"
+  metrics_file: "model_comparison.csv"
+  counterfactuals_file: "counterfactuals.csv"
+  sample_patients_file: "sample_patients.parquet"
+
+  xgb_model_file: "xgboost_model.joblib"
+  ebm_model_file: "ebm_model.joblib"
+  feature_names_file: "feature_names.joblib"
+
+# MIMIC-III itemids (demo subset; extend in config for full dataset if needed)
+mimic_itemids:
+  # Metavision + CareVue IDs so the MIMIC-III demo (mixed dbsource) is usable
+  heart_rate: [220045, 211]
+  spo2: [220277, 646, 834]
+  sbp: [220179, 225309, 51, 442, 455, 6701]
+  dbp: [220180, 225310, 8368, 8440, 8441, 8555]
+  mean_bp: [220181, 52, 443, 456, 6702]
+  respiratory_rate: [220210, 618, 615]
+  temperature_f: [223761, 678, 679]
+  temperature_c: [223762, 676, 677]
+  lactate: [50813]
+  creatinine: [50912]
+  wbc: [51301, 51300]
+  glucose: [50931]
+
+features:
+  demographic:
+    - age
+    - gender_male
+  # Stay averages only. Min/max columns are still engineered, but with 8
+  # readmissions they add noise and were dropped from the fitted model.
+  vitals:
+    - hr_mean
+    - spo2_mean
+    - sbp_mean
+    - dbp_mean
+    - rr_mean
+    - temp_mean
+  labs:
+    - lactate_mean
+    - creatinine_mean
+    - wbc_mean
+    - glucose_mean
+
+  # Actionable for DiCE counterfactuals — vitals + labs ONLY (no demographics)
+  actionable:
+    - hr_mean
+    - spo2_mean
+    - sbp_mean
+    - dbp_mean
+    - rr_mean
+    - temp_mean
+    - lactate_mean
+    - creatinine_mean
+    - wbc_mean
+    - glucose_mean
+
+  # Immutable — excluded from DiCE features_to_vary
+  immutable:
+    - age
+    - gender_male
+
+training:
+  test_size: 0.2
+  # "none" keeps the real prevalence so probabilities stay calibrated.
+  # "class_weight" and "smote" remain available; both hurt Brier on this demo.
+  imbalance_strategy: "none"
+  primary_model: "xgboost"   # "xgboost" or "lightgbm"
+
+  xgboost:
+    n_estimators: 80
+    max_depth: 2
+    learning_rate: 0.05
+    subsample: 0.9
+    colsample_bytree: 0.8
+    min_child_weight: 2
+    reg_lambda: 3.0
+    scale_pos_weight: 1.0
+    eval_metric: "logloss"
+
+  lightgbm:
+    n_estimators: 200
+    max_depth: 5
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+
+  ebm:
+    max_bins: 16
+    interactions: 0
+    learning_rate: 0.01
+    max_rounds: 200
+    early_stopping_rounds: 20
+    outer_bags: 8
+    min_samples_leaf: 4
+
+explainability:
+  shap:
+    dependence_top_n: 2
+    max_display: 15
+  dice:
+    num_counterfactuals: 1
+    num_samples: 5          # high-risk patients to explain
+    proximity_weight: 0.5
+    diversity_weight: 1.0
+
+streamlit:
+  sample_patient_count: 10
+  disclaimer: >-
+    This is a research prototype using the de-identified eICU Collaborative Research Database Demo.
+    It is not a validated clinical tool and must not be used for real patient care decisions.

@@ -1,0 +1,442 @@
+{
+  "l2_logistic": {
+    "source": "repeat-0 out-of-fold scores, one patient-level 5-fold split, not the mean of 25 evaluations",
+    "calibration_slope": 1.143493372153765,
+    "calibration_intercept": 0.24073455696807286,
+    "ece_10bin": 0.024296333349386058,
+    "brier": 0.0627330047505024,
+    "brier_constant": 0.12115678670360112,
+    "brier_skill_score": 0.48221633754638193,
+    "reliability": [
+      {
+        "n": 1989,
+        "mean_predicted": 0.05638975836751664,
+        "observed_rate": 0.04474610356963298
+      },
+      {
+        "n": 85,
+        "mean_predicted": 0.1331568814197141,
+        "observed_rate": 0.16470588235294117
+      },
+      {
+        "n": 18,
+        "mean_predicted": 0.24007239843587044,
+        "observed_rate": 0.2222222222222222
+      },
+      {
+        "n": 12,
+        "mean_predicted": 0.3537942320328192,
+        "observed_rate": 0.6666666666666666
+      },
+      {
+        "n": 13,
+        "mean_predicted": 0.4491756593566848,
+        "observed_rate": 0.7692307692307693
+      },
+      {
+        "n": 21,
+        "mean_predicted": 0.5510889575415776,
+        "observed_rate": 0.8095238095238095
+      },
+      {
+        "n": 43,
+        "mean_predicted": 0.6537687788781145,
+        "observed_rate": 0.7674418604651163
+      },
+      {
+        "n": 76,
+        "mean_predicted": 0.7563465349003069,
+        "observed_rate": 0.868421052631579
+      },
+      {
+        "n": 118,
+        "mean_predicted": 0.8372344971967578,
+        "observed_rate": 0.7966101694915254
+      }
+    ],
+    "thresholds": [
+      {
+        "flag_top_fraction": 0.05,
+        "n_flagged": 119,
+        "sensitivity": 0.2835820895522388,
+        "specificity": 0.9882352941176471,
+        "ppv": 0.7983193277310925,
+        "npv": 0.8936170212765957,
+        "number_needed_to_review": 1.2526315789473683
+      },
+      {
+        "flag_top_fraction": 0.1,
+        "n_flagged": 238,
+        "sensitivity": 0.5761194029850746,
+        "specificity": 0.9779411764705882,
+        "ppv": 0.8109243697478992,
+        "npv": 0.9335517080018718,
+        "number_needed_to_review": 1.233160621761658
+      },
+      {
+        "flag_top_fraction": 0.2,
+        "n_flagged": 475,
+        "sensitivity": 0.746268656716418,
+        "specificity": 0.8897058823529411,
+        "ppv": 0.5263157894736842,
+        "npv": 0.9552631578947368,
+        "number_needed_to_review": 1.9000000000000001
+      }
+    ]
+  },
+  "elastic_net": {
+    "source": "repeat-0 out-of-fold scores, one patient-level 5-fold split, not the mean of 25 evaluations",
+    "calibration_slope": 1.101929890778105,
+    "calibration_intercept": 0.09237342441924234,
+    "ece_10bin": 0.02274274926694124,
+    "brier": 0.05941947618457592,
+    "brier_constant": 0.12115678670360112,
+    "brier_skill_score": 0.5095654333426638,
+    "reliability": [
+      {
+        "n": 1985,
+        "mean_predicted": 0.054884476176787045,
+        "observed_rate": 0.042821158690176324
+      },
+      {
+        "n": 82,
+        "mean_predicted": 0.12996064612120253,
+        "observed_rate": 0.0975609756097561
+      },
+      {
+        "n": 14,
+        "mean_predicted": 0.23865974782042845,
+        "observed_rate": 0.5
+      },
+      {
+        "n": 8,
+        "mean_predicted": 0.34277051967885297,
+        "observed_rate": 0.25
+      },
+      {
+        "n": 9,
+        "mean_predicted": 0.4617008535885476,
+        "observed_rate": 0.6666666666666666
+      },
+      {
+        "n": 27,
+        "mean_predicted": 0.5528747959743545,
+        "observed_rate": 0.7407407407407407
+      },
+      {
+        "n": 36,
+        "mean_predicted": 0.6565432394644479,
+        "observed_rate": 0.8333333333333334
+      },
+      {
+        "n": 65,
+        "mean_predicted": 0.755858602949021,
+        "observed_rate": 0.8307692307692308
+      },
+      {
+        "n": 135,
+        "mean_predicted": 0.851874258898452,
+        "observed_rate": 0.837037037037037
+      },
+      {
+        "n": 14,
+        "mean_predicted": 0.9183508330642632,
+        "observed_rate": 0.7142857142857143
+      }
+    ],
+    "thresholds": [
+      {
+        "flag_top_fraction": 0.05,
+        "n_flagged": 119,
+        "sensitivity": 0.2955223880597015,
+        "specificity": 0.9901960784313726,
+        "ppv": 0.8319327731092437,
+        "npv": 0.8953900709219859,
+        "number_needed_to_review": 1.202020202020202
+      },
+      {
+        "flag_top_fraction": 0.1,
+        "n_flagged": 238,
+        "sensitivity": 0.591044776119403,
+        "specificity": 0.9803921568627451,
+        "ppv": 0.8319327731092437,
+        "npv": 0.9358914365933552,
+        "number_needed_to_review": 1.202020202020202
+      },
+      {
+        "flag_top_fraction": 0.2,
+        "n_flagged": 475,
+        "sensitivity": 0.7522388059701492,
+        "specificity": 0.890686274509804,
+        "ppv": 0.5305263157894737,
+        "npv": 0.9563157894736842,
+        "number_needed_to_review": 1.8849206349206347
+      }
+    ]
+  },
+  "xgboost": {
+    "source": "repeat-0 out-of-fold scores, one patient-level 5-fold split, not the mean of 25 evaluations",
+    "calibration_slope": 1.107698708742149,
+    "calibration_intercept": 0.17241405856377223,
+    "ece_10bin": 0.02591347574101851,
+    "brier": 0.07036306631180411,
+    "brier_constant": 0.12115678670360112,
+    "brier_skill_score": 0.4192395801653205,
+    "reliability": [
+      {
+        "n": 1956,
+        "mean_predicted": 0.06613857956417349,
+        "observed_rate": 0.05112474437627812
+      },
+      {
+        "n": 174,
+        "mean_predicted": 0.1256357319902045,
+        "observed_rate": 0.23563218390804597
+      },
+      {
+        "n": 7,
+        "mean_predicted": 0.2246768304762803,
+        "observed_rate": 0.42857142857142855
+      },
+      {
+        "n": 3,
+        "mean_predicted": 0.46875499644680624,
+        "observed_rate": 1.0
+      },
+      {
+        "n": 13,
+        "mean_predicted": 0.5559816439072026,
+        "observed_rate": 0.7692307692307693
+      },
+      {
+        "n": 25,
+        "mean_predicted": 0.6543844517902052,
+        "observed_rate": 0.64
+      },
+      {
+        "n": 85,
+        "mean_predicted": 0.7546405480942592,
+        "observed_rate": 0.8
+      },
+      {
+        "n": 105,
+        "mean_predicted": 0.8515032701609564,
+        "observed_rate": 0.8285714285714286
+      },
+      {
+        "n": 7,
+        "mean_predicted": 0.911169039497759,
+        "observed_rate": 1.0
+      }
+    ],
+    "thresholds": [
+      {
+        "flag_top_fraction": 0.05,
+        "n_flagged": 119,
+        "sensitivity": 0.29850746268656714,
+        "specificity": 0.990686274509804,
+        "ppv": 0.8403361344537815,
+        "npv": 0.8958333333333334,
+        "number_needed_to_review": 1.19
+      },
+      {
+        "flag_top_fraction": 0.1,
+        "n_flagged": 238,
+        "sensitivity": 0.5701492537313433,
+        "specificity": 0.9769607843137255,
+        "ppv": 0.8025210084033614,
+        "npv": 0.9326158165652785,
+        "number_needed_to_review": 1.2460732984293192
+      },
+      {
+        "flag_top_fraction": 0.2,
+        "n_flagged": 475,
+        "sensitivity": 0.7104477611940299,
+        "specificity": 0.8838235294117647,
+        "ppv": 0.5010526315789474,
+        "npv": 0.9489473684210527,
+        "number_needed_to_review": 1.9957983193277309
+      }
+    ]
+  },
+  "ebm": {
+    "source": "repeat-0 out-of-fold scores, one patient-level 5-fold split, not the mean of 25 evaluations",
+    "calibration_slope": 1.222924424616713,
+    "calibration_intercept": 0.36603372783646665,
+    "ece_10bin": 0.02837833088964148,
+    "brier": 0.058960827643307456,
+    "brier_constant": 0.12115678670360112,
+    "brier_skill_score": 0.5133510119614705,
+    "reliability": [
+      {
+        "n": 1995,
+        "mean_predicted": 0.05757183421629252,
+        "observed_rate": 0.04360902255639098
+      },
+      {
+        "n": 71,
+        "mean_predicted": 0.12693422451284606,
+        "observed_rate": 0.04225352112676056
+      },
+      {
+        "n": 20,
+        "mean_predicted": 0.24148177109354885,
+        "observed_rate": 0.45
+      },
+      {
+        "n": 14,
+        "mean_predicted": 0.35330378767410375,
+        "observed_rate": 0.5
+      },
+      {
+        "n": 28,
+        "mean_predicted": 0.45679402472791086,
+        "observed_rate": 0.75
+      },
+      {
+        "n": 39,
+        "mean_predicted": 0.5510846701078975,
+        "observed_rate": 0.8461538461538461
+      },
+      {
+        "n": 31,
+        "mean_predicted": 0.6557972318711259,
+        "observed_rate": 0.7741935483870968
+      },
+      {
+        "n": 60,
+        "mean_predicted": 0.7584764014191557,
+        "observed_rate": 0.7666666666666667
+      },
+      {
+        "n": 79,
+        "mean_predicted": 0.8474543780139939,
+        "observed_rate": 0.8860759493670886
+      },
+      {
+        "n": 38,
+        "mean_predicted": 0.9309477387668574,
+        "observed_rate": 0.9210526315789473
+      }
+    ],
+    "thresholds": [
+      {
+        "flag_top_fraction": 0.05,
+        "n_flagged": 119,
+        "sensitivity": 0.3164179104477612,
+        "specificity": 0.9936274509803922,
+        "ppv": 0.8907563025210085,
+        "npv": 0.8984929078014184,
+        "number_needed_to_review": 1.1226415094339621
+      },
+      {
+        "flag_top_fraction": 0.1,
+        "n_flagged": 238,
+        "sensitivity": 0.6,
+        "specificity": 0.9818627450980392,
+        "ppv": 0.8445378151260504,
+        "npv": 0.9372952737482452,
+        "number_needed_to_review": 1.1840796019900497
+      },
+      {
+        "flag_top_fraction": 0.2,
+        "n_flagged": 475,
+        "sensitivity": 0.7522388059701492,
+        "specificity": 0.890686274509804,
+        "ppv": 0.5305263157894737,
+        "npv": 0.9563157894736842,
+        "number_needed_to_review": 1.8849206349206347
+      }
+    ]
+  },
+  "ensemble": {
+    "source": "repeat-0 out-of-fold scores, one patient-level 5-fold split, not the mean of 25 evaluations",
+    "calibration_slope": 1.2274352989634596,
+    "calibration_intercept": 0.34109312308385714,
+    "ece_10bin": 0.028741958592963336,
+    "brier": 0.05850877924274682,
+    "brier_constant": 0.12115678670360112,
+    "brier_skill_score": 0.5170821145506017,
+    "reliability": [
+      {
+        "n": 1991,
+        "mean_predicted": 0.05787360600737108,
+        "observed_rate": 0.043194374686087396
+      },
+      {
+        "n": 77,
+        "mean_predicted": 0.13066006877778763,
+        "observed_rate": 0.06493506493506493
+      },
+      {
+        "n": 8,
+        "mean_predicted": 0.24016791806323773,
+        "observed_rate": 0.125
+      },
+      {
+        "n": 9,
+        "mean_predicted": 0.35642305667499596,
+        "observed_rate": 0.7777777777777778
+      },
+      {
+        "n": 33,
+        "mean_predicted": 0.454762943916501,
+        "observed_rate": 0.6666666666666666
+      },
+      {
+        "n": 34,
+        "mean_predicted": 0.5470381341780016,
+        "observed_rate": 0.6764705882352942
+      },
+      {
+        "n": 46,
+        "mean_predicted": 0.6443716352801184,
+        "observed_rate": 0.9347826086956522
+      },
+      {
+        "n": 66,
+        "mean_predicted": 0.7534984118760611,
+        "observed_rate": 0.7575757575757576
+      },
+      {
+        "n": 96,
+        "mean_predicted": 0.8492927067800871,
+        "observed_rate": 0.8854166666666666
+      },
+      {
+        "n": 15,
+        "mean_predicted": 0.9181336624121302,
+        "observed_rate": 0.8666666666666667
+      }
+    ],
+    "thresholds": [
+      {
+        "flag_top_fraction": 0.05,
+        "n_flagged": 119,
+        "sensitivity": 0.3074626865671642,
+        "specificity": 0.9921568627450981,
+        "ppv": 0.865546218487395,
+        "npv": 0.8971631205673759,
+        "number_needed_to_review": 1.1553398058252426
+      },
+      {
+        "flag_top_fraction": 0.1,
+        "n_flagged": 238,
+        "sensitivity": 0.6029850746268657,
+        "specificity": 0.9823529411764705,
+        "ppv": 0.8487394957983193,
+        "npv": 0.9377632194665418,
+        "number_needed_to_review": 1.1782178217821782
+      },
+      {
+        "flag_top_fraction": 0.2,
+        "n_flagged": 475,
+        "sensitivity": 0.755223880597015,
+        "specificity": 0.8911764705882353,
+        "ppv": 0.5326315789473685,
+        "npv": 0.9568421052631579,
+        "number_needed_to_review": 1.8774703557312251
+      }
+    ]
+  }
+}

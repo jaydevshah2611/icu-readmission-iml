@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Data (raw MIMIC-III files are large — download separately)
+data/raw/*.csv
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/features.parquet
+!data/processed/sample_patients.parquet
+!data/processed/cohort.parquet
+!data/raw/.gitkeep
+
+# Outputs
+outputs/*
+!outputs/.gitkeep
+!outputs/models/
+!outputs/models/**
+!outputs/figures/.gitkeep
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
