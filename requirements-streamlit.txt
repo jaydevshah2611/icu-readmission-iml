@@ -1,4 +1,4 @@
-# Local Streamlit app. Vercel installs requirements.txt, which is the smaller runtime.
+# Optional extras (notebooks, LightGBM). Streamlit Cloud uses requirements.txt.
 numpy>=1.24,<2.0
 pandas>=1.5,<2.0
 pyarrow>=14.0
