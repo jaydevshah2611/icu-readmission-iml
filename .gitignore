@@ -13,6 +13,9 @@ data/processed/*
 !data/processed/features.parquet
 !data/processed/sample_patients.parquet
 !data/processed/cohort.parquet
+!data/processed/features.csv
+!data/processed/sample_patients.csv
+!data/processed/cohort.csv
 !data/raw/.gitkeep
 
 # Outputs

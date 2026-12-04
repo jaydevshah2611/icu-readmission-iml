@@ -1,0 +1,18 @@
+# Local Streamlit app. Vercel installs requirements.txt, which is the smaller runtime.
+numpy>=1.24,<2.0
+pandas>=1.5,<2.0
+pyarrow>=14.0
+scikit-learn>=1.7,<1.8
+xgboost>=2.0,<3.0
+lightgbm>=4.0,<5.0
+imbalanced-learn>=0.11,<0.13
+joblib>=1.3,<2.0
+shap>=0.44,<0.46
+interpret>=0.5,<0.7
+dice-ml>=0.11,<0.12
+matplotlib>=3.7,<4.0
+seaborn>=0.13,<0.14
+streamlit>=1.28,<2.0
+pyyaml>=6.0,<7.0
+jupyter>=1.0,<2.0
+ipykernel>=6.0,<7.0

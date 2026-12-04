@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse · ICU Readmission Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=JetBrains+Mono:wght@500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-0:#060A13; --bg-1:#0A1120; --surface-1:#101A2E; --surface-2:#16223A;
+  --border:#22304A; --border-strong:#2F4266;
+  --text-1:#EAF2FF; --text-2:#AAB8CF; --text-3:#7C8AA5;
+  --accent:#22D3EE; --accent-2:#5B8CFF; --accent-3:#8B7CFF; --accent-ink:#04141C;
+  --accent-glow:rgba(34,211,238,.35);
+  --grad-brand:linear-gradient(120deg,#22D3EE 0%,#5B8CFF 55%,#8B7CFF 100%);
+  --risk-low:#3DDC97; --risk-mid:#FFB547; --risk-high:#FF5C72;
+  --raises-risk:#FF6B81; --lowers-risk:#38BDF8;
+  --blob-1:#1E40AF; --blob-2:#0E7490; --blob-3:#5B21B6;
+}
+html.light {
+  --bg-0:#F5F8FC; --bg-1:#F5F8FC; --surface-1:#FFFFFF; --surface-2:#FFFFFF;
+  --border:#DCE4EF; --border-strong:#DCE4EF;
+  --text-1:#0B1B2E; --text-2:#46566E; --text-3:#5B6B84;
+  --accent:#0891B2; --accent-2:#0E7490; --accent-3:#0E7490; --accent-ink:#F5F8FC;
+  --grad-brand:linear-gradient(120deg,#0891B2 0%,#0E7490 100%);
+  --risk-low:#059669; --risk-mid:#D97706; --risk-high:#DC2626;
+  --raises-risk:#DC2626; --lowers-risk:#0E7490;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg-0); color: var(--text-1); font-family: Poppins, sans-serif; }
+body { min-height: 100vh; }
+canvas#field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 22px 20px 64px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.brand b { background: var(--grad-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; }
+nav button, .choice, .model-pick, .primary, .ghost {
+  border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+  font: 500 13px Poppins, sans-serif; padding: 8px 14px; cursor: pointer;
+}
+nav button[aria-pressed="true"], .model-pick[aria-pressed="true"] {
+  background: var(--accent); color: var(--accent-ink); border-color: transparent;
+}
+.theme { position: fixed; top: 12px; right: 16px; z-index: 5; }
+.hero { text-align: center; padding: 54px 0 10px; }
+.kicker { letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-size: 13px; font-weight: 600; }
+h1 { font-size: 58px; line-height: 1.05; margin: 10px 0; letter-spacing: -0.03em; }
+h1 em { font-style: normal; background: var(--grad-brand); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { max-width: 720px; margin: 0 auto; color: var(--text-2); }
+.stats { display: flex; justify-content: center; gap: 28px; margin-top: 28px; }
+.stats b { display: block; font-family: "JetBrains Mono", monospace; font-size: 28px; font-weight: 500; }
+.stats span { color: var(--text-2); font-size: 13px; }
+.note { font-family: Caveat, cursive; color: var(--accent); font-size: 22px; }
+.page { display: none; }
+.page.on { display: block; }
+.card { background: color-mix(in srgb, var(--surface-1) 92%, transparent); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin: 14px 0; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-2); min-width: 180px; flex: 1; }
+input, select { background: var(--bg-1); color: var(--text-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font: 14px Poppins, sans-serif; }
+.primary { background: var(--grad-brand); color: var(--accent-ink); border: 0; font-weight: 700; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.score { font-family: "JetBrains Mono", monospace; font-size: 42px; font-weight: 700; margin: 0; }
+.badge { display: inline-flex; gap: 6px; align-items: center; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600; }
+.badge.low { color: var(--risk-low); background: color-mix(in srgb, var(--risk-low) 16%, transparent); }
+.badge.mod { color: var(--risk-mid); background: color-mix(in srgb, var(--risk-mid) 16%, transparent); }
+.badge.high { color: var(--risk-high); background: color-mix(in srgb, var(--risk-high) 16%, transparent); }
+.bar-row { display: grid; grid-template-columns: 180px 1fr 72px; gap: 10px; align-items: center; margin: 8px 0; font-size: 13px; }
+.track { position: relative; height: 10px; background: var(--border); border-radius: 99px; }
+.track i { position: absolute; top: 0; bottom: 0; border-radius: 99px; }
+.track i.up { left: 50%; background: var(--raises-risk); }
+.track i.down { right: 50%; background: var(--lowers-risk); }
+.bar-row b { font-family: "JetBrains Mono", monospace; text-align: right; font-weight: 500; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+th { color: var(--text-3); font-weight: 500; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.muted { color: var(--text-2); }
+.focus:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 800px) {
+  h1 { font-size: 38px; }
+  .grid, .tiles { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<button class="theme ghost" id="theme" type="button">Clinical light</button>
+<div class="wrap">
+  <header>
+    <p class="brand"><b>Pulse</b> ICU Readmission Predictor</p>
+    <nav>
+      <button type="button" data-page="home" aria-pressed="true">Home</button>
+      <button type="button" data-page="lab">What-if Lab</button>
+      <button type="button" data-page="compare">Compare</button>
+      <button type="button" data-page="how">How it works</button>
+      <button type="button" data-page="about">About</button>
+    </nav>
+  </header>
+
+  <section id="home" class="page on">
+    <div class="hero">
+      <p class="kicker">Pulse</p>
+      <p class="muted">Research prototype · eICU demo data</p>
+      <h1>Predict ICU readmission.<br>See <em>exactly why.</em></h1>
+      <p class="sub">Estimate the chance of another ICU stay in the same hospitalization after this discharge, with the reasons and a what-if for changes that could lower the risk.</p>
+      <div class="stats">
+        <div><b id="stays">—</b><span>adult ICU stays</span></div>
+        <div><b id="auroc">—</b><span>cross-validated AUROC</span></div>
+        <div><b id="rate">—</b><span>later ICU stay</span></div>
+      </div>
+      <p class="note">demo cohort, not clinical</p>
+    </div>
+  </section>
+
+  <section id="lab" class="page">
+    <div class="row" style="margin-top:18px">
+      <button class="choice" id="mode-sample" type="button" aria-pressed="true">Sample patient</button>
+      <button class="choice" id="mode-enter" type="button">Enter details</button>
+      <select id="model" aria-label="Model"></select>
+    </div>
+    <div id="patient-box" class="card"></div>
+    <div id="controls" class="card grid"></div>
+    <div class="row">
+      <button class="ghost" id="reset" type="button">Reset to original</button>
+      <button class="primary" id="suggest" type="button">Suggest changes</button>
+    </div>
+    <div id="result" class="card"></div>
+    <div id="bars" class="card"></div>
+    <p id="suggest-out" class="muted"></p>
+  </section>
+
+  <section id="compare" class="page">
+    <div id="picks" class="row" style="margin-top:18px"></div>
+    <div id="compare-out"></div>
+    <div class="card"><h3>Evaluation</h3><table id="eval"></table></div>
+  </section>
+
+  <section id="how" class="page">
+    <div class="card"><h3>How it works</h3>
+      <p><b>Data.</b> The eICU Collaborative Research Database Demo supplies de-identified ICU stays. The cohort keeps adult stays discharged alive from the ICU. A stay is positive when the same hospitalization has a later ICU stay, with a higher visit number, after this discharge.</p>
+      <p><b>Features.</b> Vitals and labs use the last value in the 24 hours before ICU discharge, and the change across that window. Length of stay, unit type, admission source, discharge destination, APACHE IVa, ventilator and vasopressor use, diagnosis group, age and sex are included.</p>
+      <p><b>Model.</b> Five models share the same patient-level cross-validation: L2 logistic regression, elastic net, XGBoost, an Explainable Boosting Machine, and an ensemble that averages L2 logistic and the EBM. L2 logistic is deployed because it has the highest mean AUROC.</p>
+      <p><b>Explanation.</b> Each bar is how many percentage points that feature moves this patient's score versus a typical value. Rose, on the right, raises the chance. Blue, on the left, lowers it.</p>
+      <p><b>What-if.</b> Suggest changes searches nearby vitals and labs and keeps a move only when it lowers the displayed score. Age and sex are not treatment suggestions.</p>
+    </div>
+  </section>
+
+  <section id="about" class="page">
+    <div class="tiles" id="about-tiles"></div>
+    <p class="muted" id="disclaimer"></p>
+    <p class="muted">References. [12] Pollard et al., 2018, Scientific Data (eICU). [6] Chen and Guestrin, 2016, KDD (XGBoost). [15] Nori et al., 2019, arXiv (InterpretML / EBM). [9] Mothilal, Sharma, and Tan, 2020, FAT* (DiCE).</p>
+  </section>
+</div>
+<script>
+const COLORS = { l2_logistic: "#22D3EE", elastic_net: "#5B8CFF", xgboost: "#A78BFA", ebm: "#F0ABFC", ensemble: "#94A3B8" };
+const state = { meta: null, patient: null, features: {}, mode: "sample", page: "home" };
+
+function bandClass(name) { return name === "High" ? "high" : name === "Moderate" ? "mod" : "low"; }
+function pct(v) { return (v * 100).toFixed(1) + "%"; }
+
+async function load() {
+  state.meta = await (await fetch("/api/meta")).json();
+  const hero = state.meta.hero;
+  document.getElementById("stays").textContent = hero.stays.toLocaleString();
+  document.getElementById("auroc").textContent = hero.auroc == null ? "—" : hero.auroc.toFixed(2);
+  document.getElementById("rate").textContent = (hero.rate * 100).toFixed(1) + "%";
+  const model = document.getElementById("model");
+  state.meta.models.forEach((item) => {
+    const opt = document.createElement("option");
+    opt.value = item.key;
+    opt.textContent = item.label + (item.deployed ? " · deployed" : "");
+    model.appendChild(opt);
+  });
+  const picks = document.getElementById("picks");
+  state.meta.models.forEach((item) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "model-pick"; btn.dataset.key = item.key;
+    btn.textContent = item.label; btn.setAttribute("aria-pressed", "true");
+    btn.addEventListener("click", () => { btn.setAttribute("aria-pressed", btn.getAttribute("aria-pressed") === "true" ? "false" : "true"); renderCompare(); });
+    picks.appendChild(btn);
+  });
+  const rows = state.meta.evaluation.map((row) => `<tr><td style="color:${COLORS[row.model] || "inherit"}">${row.label}</td><td>${row.auroc.toFixed(3)}</td><td>${row.auprc.toFixed(3)}</td><td>${row.brier.toFixed(3)}</td></tr>`).join("");
+  document.getElementById("eval").innerHTML = `<tr><th>Model</th><th>AUROC</th><th>AUPRC</th><th>Brier</th></tr>${rows}`;
+  const tiles = [
+    ["Data", "eICU Collaborative Research Database Demo. Open-access, de-identified ICU stays from multiple hospitals."],
+    ["Models", "Five models on the same patient-level splits. L2 logistic is deployed."],
+    ["Responsible AI", "Explanations describe the model. They are not a causal effect."],
+    ["Limitations", `Demo cohort is small (${hero.stays} stays, ${hero.positives} later ICU stays). Metrics must not guide care.`],
+    ["Team", "Haskirat Singh Sehgal, Jaydev Shah, and Vivaan Shah. Unitedworld Institute of Technology, Karnavati University."],
+    ["Patients", `${hero.patients} patients · ${hero.stays} adult stays discharged alive`]
+  ];
+  document.getElementById("about-tiles").innerHTML = tiles.map(([t, b]) => `<div class="card"><h3>${t}</h3><p class="muted">${b}</p></div>`).join("");
+  document.getElementById("disclaimer").textContent = state.meta.disclaimer;
+  const box = document.getElementById("patient-box");
+  const select = document.createElement("select");
+  select.id = "patient";
+  state.meta.patients.forEach((p) => {
+    const opt = document.createElement("option");
+    opt.value = p.label; opt.textContent = `${p.label} · age ${Math.round(p.age)} · ${p.sex}`;
+    select.appendChild(opt);
+  });
+  select.addEventListener("change", () => refreshPatient());
+  box.appendChild(select);
+  await refreshPatient();
+}
+
+async function refreshPatient() {
+  const label = document.getElementById("patient").value;
+  const data = await (await fetch("/api/patient?label=" + encodeURIComponent(label))).json();
+  state.patient = data.label;
+  state.features = data.features;
+  drawControls();
+  await renderScore();
+  if (state.page === "compare") renderCompare();
+}
+
+function drawControls() {
+  const box = document.getElementById("controls");
+  box.innerHTML = "";
+  const fields = state.mode === "sample"
+    ? state.meta.schema.filter((f) => state.meta.mutable.includes(f.name))
+    : state.meta.schema;
+  fields.forEach((field) => {
+    const wrap = document.createElement("label");
+    wrap.className = "field";
+    wrap.textContent = field.label + (field.unit ? ` (${field.unit})` : "");
+    let input;
+    if (field.kind === "category") {
+      input = document.createElement("select");
+      field.options.forEach((opt) => {
+        const o = document.createElement("option");
+        o.value = opt; o.textContent = opt;
+        if (String(state.features[field.name]) === opt) o.selected = true;
+        input.appendChild(o);
+      });
+    } else {
+      input = document.createElement("input");
+      input.type = "number"; input.step = "any";
+      input.min = field.lo; input.max = field.hi;
+      const current = state.features[field.name];
+      input.value = current == null ? "" : current;
+    }
+    input.addEventListener("change", async () => {
+      state.features[field.name] = field.kind === "category" ? input.value : Number(input.value);
+      await renderScore();
+    });
+    wrap.appendChild(input);
+    box.appendChild(wrap);
+  });
+}
+
+function bars(items) {
+  const max = Math.max(...items.map((item) => Math.abs(item.delta)), 0.001);
+  return items.map((item) => {
+    const up = item.delta > 0;
+    const width = Math.abs(item.delta) / max * 50;
+    return `<div class="bar-row"><span>${item.label}</span><div class="track"><i class="${up ? "up" : "down"}" style="width:${width}%"></i></div><b>${(item.delta * 100).toFixed(1)} pts</b></div>`;
+  }).join("");
+}
+
+async function renderScore() {
+  const body = { model: document.getElementById("model").value, patient: state.patient, overrides: state.features };
+  const data = await (await fetch("/api/score", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+  const cls = bandClass(data.band);
+  document.getElementById("result").innerHTML = `<p class="muted">${data.label}${data.deployed ? " · deployed" : ""}</p><p class="score" style="color:var(--risk-${cls === "mod" ? "mid" : cls})">${pct(data.probability)}</p><span class="badge ${cls}">${data.band} risk</span><p class="muted">Change from the sample stay: ${((data.probability - data.baseline) * 100).toFixed(1)} points. Higher than ${data.percentile.toFixed(0)}% of out-of-fold scores.</p>`;
+  document.getElementById("bars").innerHTML = `<h3>Live explanation</h3><p class="muted">Rose, on the right, raises the chance. Blue, on the left, lowers it.</p>${bars(data.explanations)}`;
+}
+
+async function renderCompare() {
+  const keys = [...document.querySelectorAll(".model-pick[aria-pressed='true']")].map((btn) => btn.dataset.key);
+  const data = await (await fetch("/api/compare", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ patient: state.patient, overrides: state.features, models: keys }) })).json();
+  document.getElementById("compare-out").innerHTML = data.results.map((item) => `<div class="card"><h3 style="color:${COLORS[item.model]}">${item.label}${item.deployed ? " · deployed" : ""}</h3><p class="score" style="color:var(--risk-${bandClass(item.band) === "mod" ? "mid" : bandClass(item.band)})">${pct(item.probability)}</p><span class="badge ${bandClass(item.band)}">${item.band} risk</span>${bars(item.explanations.slice(0, 6))}</div>`).join("") || `<div class="card">Select at least one model.</div>`;
+}
+
+document.querySelectorAll("nav button").forEach((btn) => btn.addEventListener("click", () => {
+  state.page = btn.dataset.page;
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+  document.querySelectorAll(".page").forEach((page) => page.classList.toggle("on", page.id === state.page));
+  document.body.dataset.page = state.page;
+  if (state.page === "compare") renderCompare();
+}));
+document.getElementById("model").addEventListener("change", renderScore);
+document.getElementById("mode-sample").addEventListener("click", async () => {
+  state.mode = "sample";
+  document.getElementById("mode-sample").setAttribute("aria-pressed", "true");
+  document.getElementById("mode-enter").setAttribute("aria-pressed", "false");
+  await refreshPatient();
+});
+document.getElementById("mode-enter").addEventListener("click", () => {
+  state.mode = "enter";
+  document.getElementById("mode-enter").setAttribute("aria-pressed", "true");
+  document.getElementById("mode-sample").setAttribute("aria-pressed", "false");
+  drawControls();
+});
+document.getElementById("reset").addEventListener("click", refreshPatient);
+document.getElementById("suggest").addEventListener("click", async () => {
+  const data = await (await fetch("/api/suggest", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: document.getElementById("model").value, patient: state.patient, overrides: state.features }) })).json();
+  document.getElementById("suggest-out").textContent = data.sentence;
+  if (data.changes.length) {
+    state.features = { ...state.features, ...data.features };
+    drawControls();
+    await renderScore();
+  }
+});
+document.getElementById("theme").addEventListener("click", () => {
+  document.documentElement.classList.toggle("light");
+  document.getElementById("theme").textContent = document.documentElement.classList.contains("light") ? "Dark" : "Clinical light";
+});
+
+const canvas = document.getElementById("field");
+const ctx = canvas.getContext("2d");
+const blobs = [[30, 64, 175], [14, 116, 144], [91, 33, 182]];
+function paint(now) {
+  const home = (document.body.dataset.page || "home") === "home";
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim() || "#060A13";
+  ctx.fillRect(0, 0, innerWidth, innerHeight);
+  const spots = [[0.22, 0.3, 90], [0.74, 0.24, 100], [0.62, 0.68, 80], [0.16, 0.76, 72]];
+  spots.forEach((spot, i) => {
+    const rgb = blobs[i % 3];
+    const x = innerWidth * spot[0] + (home ? Math.sin(now / 4000 + i) * 24 : 0);
+    const y = innerHeight * spot[1];
+    const g = ctx.createRadialGradient(x, y, 0, x, y, spot[2]);
+    const alpha = i % 2 ? 0.24 : 0.32;
+    g.addColorStop(0, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`);
+    g.addColorStop(1, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(x - spot[2], y - spot[2], spot[2] * 2, spot[2] * 2);
+  });
+  if (home) requestAnimationFrame(paint);
+}
+document.body.dataset.page = "home";
+requestAnimationFrame(paint);
+load().catch((err) => { document.querySelector(".sub").textContent = "The model service did not start: " + err; });
+</script>
+</body>
+</html>
