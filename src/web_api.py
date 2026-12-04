@@ -109,12 +109,10 @@ def load_store() -> dict:
     config = yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8"))
     processed = ROOT / config["paths"]["processed_dir"]
     models_dir = ROOT / config["paths"]["models_dir"]
+    # XGBoost and InterpretML do not fit in Vercel's 500 MB function limit.
     files = {
         "l2_logistic": models_dir / "readmission_model.joblib",
         "elastic_net": models_dir / "elastic_net_model.joblib",
-        "xgboost": models_dir / config["paths"]["xgb_model_file"],
-        "ebm": models_dir / config["paths"]["ebm_model_file"],
-        "ensemble": models_dir / "ensemble_model.joblib",
     }
     models = {key: load_model(path) for key, path in files.items() if path.exists()}
     chosen = models["l2_logistic"]

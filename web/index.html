@@ -121,6 +121,7 @@ th { color: var(--text-3); font-weight: 500; }
       <button class="choice" id="mode-enter" type="button">Enter details</button>
       <select id="model" aria-label="Model"></select>
     </div>
+    <p id="runtime-note" class="muted"></p>
     <div id="patient-box" class="card"></div>
     <div id="controls" class="card grid"></div>
     <div class="row">
@@ -194,6 +195,10 @@ async function load() {
   ];
   document.getElementById("about-tiles").innerHTML = tiles.map(([t, b]) => `<div class="card"><h3>${t}</h3><p class="muted">${b}</p></div>`).join("");
   document.getElementById("disclaimer").textContent = state.meta.disclaimer;
+  const loaded = new Set(state.meta.models.map((item) => item.key));
+  if (!loaded.has("xgboost") || !loaded.has("ebm")) {
+    document.getElementById("runtime-note").textContent = "This host runs L2 logistic, the deployed model, and elastic net. XGBoost, EBM, and the ensemble stay in the evaluation table; their libraries are larger than Vercel’s 500 MB function limit.";
+  }
   const box = document.getElementById("patient-box");
   const select = document.createElement("select");
   select.id = "patient";
