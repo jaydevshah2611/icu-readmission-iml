@@ -1,14 +1,13 @@
-# Streamlit Community Cloud installs this file with pip.
-# Python 3.11. DiCE needs pandas 1.x.
+# Wheels that install on Streamlit Community Cloud (manylinux2014, Python 3.11).
+# SciPy is pinned so pip does not build SciPy 1.17 from source.
 numpy==1.26.4
 pandas==1.5.3
 pyarrow==17.0.0
+scipy==1.14.1
 scikit-learn==1.7.2
 xgboost==2.1.4
 joblib==1.4.2
-shap==0.45.1
 interpret-core==0.6.16
-dice-ml==0.11
 matplotlib==3.9.2
 streamlit==1.44.1
 pyyaml==6.0.2
