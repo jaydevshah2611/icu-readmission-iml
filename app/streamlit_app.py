@@ -14,6 +14,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import shap
 import streamlit as st
 from sklearn.metrics import precision_recall_curve
 
@@ -22,6 +23,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from clinical_model import apply_clinical_penalty, feature_logit_penalty  # noqa: E402
+from explain_dice import generate_single_counterfactual_details  # noqa: E402
 from pulse_components import (  # noqa: E402
     FEATURE_META,
     MUTABLE_FEATURES,
@@ -132,14 +134,7 @@ def load_artifacts() -> dict:
         "ebm": models_dir / CONFIG["paths"]["ebm_model_file"],
         "ensemble": models_dir / "ensemble_model.joblib",
     }
-    models = {}
-    for key, path in model_files.items():
-        if not path.exists():
-            continue
-        try:
-            models[key] = load_model(path)
-        except Exception:
-            continue
+    models = {key: load_model(path) for key, path in model_files.items() if path.exists()}
     train_df = load_dataframe(processed_dir / CONFIG["paths"]["features_file"])
     sample_patients = load_dataframe(processed_dir / CONFIG["paths"]["sample_patients_file"])
     cohort = load_dataframe(processed_dir / CONFIG["paths"]["cohort_file"])
@@ -210,7 +205,6 @@ def shap_items_from_xgb(artifacts: dict, query_df: pd.DataFrame) -> list[tuple[s
         return explain_model(model, query_df)
     frame = query_df[names]
     if artifacts["explainer"] is None:
-        import shap
         artifacts["explainer"] = shap.TreeExplainer(model)
     values = artifacts["explainer"].shap_values(frame)
     if isinstance(values, list):
@@ -691,9 +685,7 @@ def what_if_lab(artifacts: dict, base_query: pd.DataFrame, light: bool) -> None:
 
     if st.button("Suggest changes (DiCE)", type="primary"):
         with st.spinner("Searching counterfactuals — this is slower than a slider update."):
-            payload = None
             try:
-                from explain_dice import generate_single_counterfactual_details
                 payload = generate_single_counterfactual_details(
                     model,
                     artifacts["train_df"],
@@ -702,20 +694,9 @@ def what_if_lab(artifacts: dict, base_query: pd.DataFrame, light: bool) -> None:
                     artifacts["actionable"],
                     threshold,
                 )
-            except Exception:
+            except Exception as exc:
+                st.warning(f"Counterfactual generation failed: {exc}")
                 payload = None
-            if payload is None:
-                try:
-                    from web_api import suggest
-                    found = suggest(active_model_key(artifacts), selected, query.iloc[0].to_dict())
-                    payload = {
-                        "sentence": found["sentence"],
-                        "changes": found["changes"],
-                        "cf_values": {item["feature"]: item["to"] for item in found["changes"]},
-                    }
-                except Exception as exc:
-                    st.warning(f"Counterfactual generation failed: {exc}")
-                    payload = None
         if payload:
             st.write(payload["sentence"])
             st.markdown(counterfactual_cards_html(payload["changes"]), unsafe_allow_html=True)
