@@ -1,17 +1,15 @@
-# Prebuilt wheels for Streamlit Community Cloud, Python 3.11.
-# SciPy and Numba are pinned so Cloud does not compile them from source.
-numpy==1.26.4
-pandas==1.5.3
-pyarrow==17.0.0
+# Wheels for Streamlit Community Cloud's default Python (3.12 or 3.13).
+# pandas 1.5 has no wheel there, which is what made the installer fail.
+numpy==2.2.6
+pandas==2.2.3
+pyarrow==18.1.0
 scipy==1.14.1
 scikit-learn==1.7.2
 xgboost==2.1.4
 joblib==1.4.2
-shap==0.45.1
-numba==0.60.0
-llvmlite==0.43.0
+shap==0.54.1
 interpret-core==0.6.16
-dice-ml==0.11
+dice-ml==0.12
 matplotlib==3.9.2
 streamlit==1.44.1
 pyyaml==6.0.2
