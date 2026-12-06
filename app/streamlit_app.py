@@ -14,7 +14,6 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import shap
 import streamlit as st
 from sklearn.metrics import precision_recall_curve
 
@@ -205,6 +204,8 @@ def shap_items_from_xgb(artifacts: dict, query_df: pd.DataFrame) -> list[tuple[s
         return explain_model(model, query_df)
     frame = query_df[names]
     if artifacts["explainer"] is None:
+        import shap
+
         artifacts["explainer"] = shap.TreeExplainer(model)
     values = artifacts["explainer"].shap_values(frame)
     if isinstance(values, list):

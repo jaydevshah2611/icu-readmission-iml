@@ -13,10 +13,8 @@ import argparse
 from pathlib import Path
 from typing import Any
 
-import dice_ml
 import numpy as np
 import pandas as pd
-from dice_ml import Dice
 
 from utils import ensure_dirs, load_config, load_dataframe, load_model, save_dataframe, setup_logging
 
@@ -169,8 +167,11 @@ def _build_dice_model(
     model: Any,
     X_train: pd.DataFrame,
     feature_names: list[str],
-) -> Dice:
+) -> Any:
     """Create a DiCE interface around the trained sklearn-compatible model."""
+    import dice_ml
+    from dice_ml import Dice
+
     if "readmission_30d" not in X_train.columns:
         raise ValueError("Training data for DiCE must include the readmission_30d label.")
     dice_frame = X_train[feature_names + ["readmission_30d"]].copy()
@@ -340,7 +341,6 @@ def generate_single_counterfactual_details(
     Search logic matches ``generate_single_counterfactual``; this only adds
     the change list and feature vector the What-if Lab needs.
     """
-    dice_exp = _build_dice_model(model, train_df, feature_names)
     query_filled = query[feature_names].copy()
     original = query.iloc[0]
     vary = [feat for feat in actionable_features if feat in query_filled.columns and pd.notna(original.get(feat))]
@@ -367,6 +367,7 @@ def generate_single_counterfactual_details(
         }
 
     try:
+        dice_exp = _build_dice_model(model, train_df, feature_names)
         cf_result = dice_exp.generate_counterfactuals(
             query_filled,
             total_CFs=1,
